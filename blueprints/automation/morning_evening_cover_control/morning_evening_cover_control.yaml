@@ -1,5 +1,5 @@
 blueprint:
-  name: HomeLabNext – Morning & Evening Cover Control v0.1.7
+  name: HomeLabNext – Morning & Evening Cover Control v0.1.8
   description: >-
     Daily opening and closing control for Home Assistant covers.
 
@@ -365,7 +365,7 @@ actions:
       evening_sun_due: >-
         {% set offset = sunset_offset_seconds | int %}
         {% if offset < 0 %}
-          {% if is_state('sun.sun', 'below_horizon') %}
+          {% if is_state('sun.sun', 'below_horizon') and not state_attr('sun.sun', 'rising') %}
             true
           {% else %}
             {% set next_setting = state_attr('sun.sun', 'next_setting') %}
@@ -373,7 +373,7 @@ actions:
                as_timestamp(now()) >= (as_timestamp(next_setting) + offset) }}
           {% endif %}
         {% else %}
-          {% if is_state('sun.sun', 'below_horizon') %}
+          {% if is_state('sun.sun', 'below_horizon') and not state_attr('sun.sun', 'rising') %}
             {{ as_timestamp(now()) >=
                (as_timestamp(states.sun.sun.last_changed) + offset) }}
           {% else %}
