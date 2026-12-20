@@ -1,5 +1,5 @@
 blueprint:
-  name: HomeLabNext – Morning & Evening Cover Control v0.1.8
+  name: HomeLabNext – Morning & Evening Cover Control v0.1.9
   description: >-
     Daily opening and closing control for Home Assistant covers.
 
@@ -14,6 +14,8 @@ blueprint:
       Assistant UI actions or selected physical switch input entities. The helper
       resets at the actual scheduled morning opening or after the fallback timeout.
     - Vacation mode (input_boolean): enables the separate vacation schedule.
+    - Late evening helper (input_boolean): while ON, close at a fixed late
+      time instead of sunset, e.g. during the Christmas lights season.
     - Window / door contacts (binary_sensor): delay evening closing while open.
     - Missed-trigger recovery: checks every 5 minutes whether an evening
       closing is overdue and safely catches it up.
@@ -222,6 +224,26 @@ blueprint:
       selector:
         time:
 
+    late_evening_helper:
+      name: Late evening helper
+      description: >-
+        Optional input_boolean, e.g. "Christmas season". While ON, evening
+        closing ignores sunset and the weekday/weekend evening times and closes
+        at the late evening time every day. Vacation mode still takes
+        precedence. Leave empty if you do not need it.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: input_boolean
+
+    late_evening_time:
+      name: Late evening time
+      description: Closing time while the late evening helper is ON.
+      default: "22:00:00"
+      selector:
+        time:
+
     open_position:
       name: Morning open position
       default: 100
@@ -268,6 +290,8 @@ variables:
   weekend_evening_time: !input weekend_evening_time
   vacation_morning_time: !input vacation_morning_time
   vacation_evening_time: !input vacation_evening_time
+  late_evening_helper: !input late_evening_helper
+  late_evening_time: !input late_evening_time
   open_position: !input open_position
   close_position: !input close_position
   is_weekend: "{{ now().weekday() in [5, 6] }}"
@@ -315,6 +339,10 @@ triggers:
     at: !input vacation_evening_time
     id: vacation_evening
 
+  - trigger: time
+    at: !input late_evening_time
+    id: late_evening
+
   - trigger: state
     entity_id: !input window_contacts
     to: "off"
@@ -347,8 +375,12 @@ actions:
       is_weekend_now: "{{ now().weekday() in [5, 6] }}"
       morning_time_now: >-
         {{ weekend_morning_time if now().weekday() in [5, 6] else weekday_morning_time }}
+      late_evening_active_now: >-
+        {{ late_evening_helper != '' and is_state(late_evening_helper, 'on') }}
+      effective_evening_mode: "{{ 'time' if late_evening_active_now else evening_mode }}"
       evening_time_now: >-
-        {{ weekend_evening_time if now().weekday() in [5, 6] else weekday_evening_time }}
+        {{ late_evening_time if late_evening_active_now
+           else (weekend_evening_time if now().weekday() in [5, 6] else weekday_evening_time) }}
       vacation_active_now: "{{ vacation_mode != '' and is_state(vacation_mode, 'on') }}"
       override_active_now: "{{ manual_override != '' and is_state(manual_override, 'on') }}"
       windows_open_now: >-
@@ -383,9 +415,9 @@ actions:
       evening_due_now: >-
         {% if vacation_active_now %}
           {{ after_vacation_evening }}
-        {% elif evening_mode == 'time' %}
+        {% elif effective_evening_mode == 'time' %}
           {{ after_evening_time }}
-        {% elif evening_mode == 'sun_not_after' %}
+        {% elif effective_evening_mode == 'sun_not_after' %}
           {{ evening_sun_due or after_evening_time }}
         {% else %}
           {{ evening_sun_due }}
@@ -705,7 +737,7 @@ actions:
           - condition: trigger
             id: sunset
           - condition: template
-            value_template: "{{ evening_mode in ['sun', 'sun_not_after'] }}"
+            value_template: "{{ effective_evening_mode in ['sun', 'sun_not_after'] }}"
         sequence:
           - if:
               - condition: template
@@ -752,17 +784,23 @@ actions:
               - condition: and
                 conditions:
                   - condition: trigger
+                    id: late_evening
+                  - condition: template
+                    value_template: "{{ late_evening_active_now }}"
+              - condition: and
+                conditions:
+                  - condition: trigger
                     id: weekday_evening
                   - condition: template
-                    value_template: "{{ now().weekday() in [0,1,2,3,4] }}"
+                    value_template: "{{ not late_evening_active_now and now().weekday() in [0,1,2,3,4] }}"
               - condition: and
                 conditions:
                   - condition: trigger
                     id: weekend_evening
                   - condition: template
-                    value_template: "{{ now().weekday() in [5,6] }}"
+                    value_template: "{{ not late_evening_active_now and now().weekday() in [5,6] }}"
           - condition: template
-            value_template: "{{ evening_mode in ['time', 'sun_not_after'] }}"
+            value_template: "{{ effective_evening_mode in ['time', 'sun_not_after'] }}"
         sequence:
           - if:
               - condition: template
@@ -966,9 +1004,9 @@ actions:
                   - condition: template
                     value_template: >-
                       {{ enable_evening and not override_active_now and
-                         ((evening_mode == 'time' and after_evening_time) or
-                          (evening_mode == 'sun' and is_state('sun.sun', 'below_horizon')) or
-                          (evening_mode == 'sun_not_after' and
+                         ((effective_evening_mode == 'time' and after_evening_time) or
+                          (effective_evening_mode == 'sun' and is_state('sun.sun', 'below_horizon')) or
+                          (effective_evening_mode == 'sun_not_after' and
                            (is_state('sun.sun', 'below_horizon') or after_evening_time))) }}
                 sequence:
                   - if:

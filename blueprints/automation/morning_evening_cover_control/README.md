@@ -19,6 +19,7 @@ All helpers are optional.
 | Manual override (`input_boolean`) | No | Suppresses automatic movement, including recovery after reloads/restarts. Can be activated by HA UI actions or selected wall switch inputs. |
 | Vacation mode (`input_boolean`) | No | Enables the separate vacation schedule |
 | Window / door contacts (`binary_sensor`) | No | Delays evening closing while a contact is open |
+| Late evening (`input_boolean`) | No | While ON, closes at a fixed late time instead of sunset, e.g. during the Christmas lights season |
 
 ## Manual override from a wall switch
 
@@ -26,6 +27,14 @@ Select the Shelly input entity that belongs to the physical wall switch. Dependi
 the Shelly input configuration, this is either an `event` entity (Input Mode
 `Button`) or a `binary_sensor` (Input Mode `Switch`). The selected input sets
 the Manual Override helper, so automatic recovery does not close the cover again.
+
+## Late evening closing (e.g. Christmas lights)
+
+Select an `input_boolean` such as "Christmas season" as **Late evening helper** and set
+the **Late evening time** (default 22:00). While the helper is ON, the cover ignores
+sunset and the weekday/weekend evening times and closes at the late evening time every
+day. Turn the helper OFF again after the season. Vacation mode still takes precedence.
+Several covers can share the same helper.
 
 ## Using it with Adaptive Solar Shading
 
@@ -62,4 +71,4 @@ Raw import URL:
 
 ## Version
 
-v0.1.8
+v0.1.9
