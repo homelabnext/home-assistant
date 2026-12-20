@@ -62,6 +62,11 @@ Blueprints are versioned independently. A repository restructuring does not chan
 
 ## Morning & Evening Cover Control
 
+### v0.1.8
+
+- Fixed the 5-minute evening recovery closing covers again right after the morning opening while `sun.sun` was still briefly `below_horizon`.
+- The evening now counts as sun-due only while the sun is not rising (`sun.sun` attribute `rising`), so recovery after solar midnight no longer treats the night as a missed evening.
+
 ### v0.1.7
 
 - Added optional physical wall switch input detection using selected Shelly event or binary_sensor entities.
