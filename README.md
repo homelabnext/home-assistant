@@ -42,7 +42,7 @@ https://github.com/homelabnext/home-assistant/blob/main/blueprints/automation/so
 
 Daily opening and closing control for covers using sunrise/sunset or fixed schedules, weekday/weekend limits, vacation mode, window contacts, manual override and optional coordination with Adaptive Solar Shading.
 
-**Current version:** v0.1.8
+**Current version:** v0.1.9
 
 **Blueprint file**
 

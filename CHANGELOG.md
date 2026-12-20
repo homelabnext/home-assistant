@@ -62,6 +62,11 @@ Blueprints are versioned independently. A repository restructuring does not chan
 
 ## Morning & Evening Cover Control
 
+### v0.1.9
+
+- Added an optional late evening helper (`input_boolean`) and late evening time (default 22:00). While the helper is ON, evening closing ignores sunset and closes at the late time every day, e.g. while Christmas lights are in the windows.
+- The late time also applies to the 5-minute evening recovery and to restart recovery. Vacation mode still takes precedence.
+
 ### v0.1.8
 
 - Fixed the 5-minute evening recovery closing covers again right after the morning opening while `sun.sun` was still briefly `below_horizon`.
