@@ -56,7 +56,7 @@ https://github.com/homelabnext/home-assistant/blob/main/blueprints/automation/mo
 
 [![Open your Home Assistant instance and import this blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fhomelabnext%2Fhome-assistant%2Fmain%2Fblueprints%2Fautomation%2Fmorning_evening_cover_control%2Fmorning_evening_cover_control.yaml)
 
-[Documentation](blueprints/automation/morning_evening_cover_control/README.md)
+[Documentation](blueprints/automation/morning_evening_cover_control/README.md) · [Deutsche Anleitung](blueprints/automation/morning_evening_cover_control/ANLEITUNG.md)
 
 ### Starlink Position Monitor
 
