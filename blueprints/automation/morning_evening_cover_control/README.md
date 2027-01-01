@@ -2,6 +2,17 @@
 
 Daily opening and closing control for Home Assistant covers.
 
+🇩🇪 **[Deutsche Schritt-für-Schritt-Anleitung](ANLEITUNG.md)**
+
+[![Open your Home Assistant instance and import this blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Fhomelabnext%2Fhome-assistant%2Fmain%2Fblueprints%2Fautomation%2Fmorning_evening_cover_control%2Fmorning_evening_cover_control.yaml)
+
+## Quick start
+
+1. Import the blueprint with the button above.
+2. Optional: create a toggle helper such as `Christmas season`.
+3. Create an automation from the blueprint and select your cover. For late closing, also select the toggle as **Late evening helper**.
+4. Create one automation per cover.
+
 ## What is required?
 
 Only one input is mandatory:
